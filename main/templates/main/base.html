@@ -16,6 +16,7 @@
             <nav class="nav-links">
                 <a href="{% url 'main' %}">Главная</a>
                 <a href="{% url 'my_orders' %}">Мои заказы</a>
+                <a href="{% url 'comparison' %}">Сравнение</a>
                 <a href="{% url 'account_profile' %}">Профиль</a>
             </nav>
             {% if user.is_authenticated %}

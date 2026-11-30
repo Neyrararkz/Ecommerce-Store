@@ -189,3 +189,39 @@ def accounts_profile(request):
         "user": request.user
     }
     return render(request, 'main/account_profile.html', context)
+
+
+
+@require_POST
+def add_comparison(request, product_id):
+    comparison = request.session.get("comparison", [])
+
+    if product_id in comparison:
+        return redirect('main')
+    elif len(comparison) == 2:
+        return redirect('main')
+    else:
+        comparison.append(product_id)
+
+    request.session["comparison"] = comparison
+    return redirect('main')
+
+def comparison(request):
+    comparison = request.session.get("comparison", [])
+    products = Product.objects.filter(id__in=comparison)
+    
+    context = {
+        "products": products,
+        "len": len(comparison)
+    }
+    return render(request, 'main/comparison.html', context)
+
+@require_POST
+def remove_comparison(request, product_id):
+    comparison = request.session.get("comparison", [])
+    
+    if product_id in comparison:
+        comparison.remove(product_id)
+        request.session["comparison"] = comparison
+
+    return redirect('comparison')

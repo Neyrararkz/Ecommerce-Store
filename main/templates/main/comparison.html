@@ -1,0 +1,25 @@
+{% extends "main/base.html" %}
+
+{% block title %}Сравнение{% endblock title %}
+
+{% block content %}
+<div style="display: flex; gap: 50px">
+    {% for product in products %}
+        <div>
+            <h2>{{ product.name }}</h2>
+            <p>{{ product.category }}</p>
+            <h4>{{ product.price }} руб.</h4>
+            <p>{{ product.description }}</p>
+            <form action="{% url 'remove_comparison' product.id %}" method="post">
+                {% csrf_token %}
+                <button>Убрать</button>
+            </form>
+        </div>
+    {% empty %}
+        <p>Пока нет товаров для сравнения. Добавьте их в <a href="{% url 'main' %}" style="color: #ff6b6b;">каталоге</a></p>
+    {% endfor %}
+    {% if len == 1 %}
+        <p>Добавьте еще один товар из <a href="{% url 'main' %}" style="color: #ff6b6b;">каталога</a> для сравнения</p>
+    {% endif %}
+</div>
+{% endblock content %}
