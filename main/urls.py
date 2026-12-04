@@ -16,5 +16,6 @@ urlpatterns = [
     path('users/logout/', auth_view.LogoutView.as_view(), name='logout'),    
     path('comparison/<int:product_id>', views.add_comparison, name='add_comparison'),
     path('comparison/remove/<int:product_id>', views.remove_comparison, name='remove_comparison'),
-    path('comparison', views.comparison, name='comparison')
+    path('comparison/', views.comparison, name='comparison'),
+    path('statistics/', views.statistics, name='statistics')
 ]

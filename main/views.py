@@ -1,5 +1,6 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from .models import Category, Product, Review
+from order.models import Order, OrderItem
 from django.views.generic import TemplateView, ListView
 from django.db.models import Q  
 from django.views.decorators.http import require_POST
@@ -7,6 +8,74 @@ from decimal import Decimal
 from django.contrib.auth.forms import UserCreationForm
 from .forms import ReviewForm
 from django.core.paginator import Paginator
+from django.db.models import Count, Sum, Avg, Min, Max, F
+from django.contrib.admin.views.decorators import staff_member_required
+from django.shortcuts import render
+
+@staff_member_required
+def statistics(request):
+ # Здесь создайте stats, sales, categories, statuses и popular.
+ # Не забудьте определить DONE и sold перед их использованием.
+ 
+    stats = Product.objects.aggregate(
+        total=Count("id"),
+        average=Avg("price"),
+        cheapest=Min("price"),
+        highest=Max("price")
+    )
+    print(stats)
+
+    DONE = "completed"
+    sold = OrderItem.objects.filter(order__status=DONE)
+    sales = sold.aggregate(
+    total=Sum(F("price") * F("quantity"), default=0)
+    )
+    print(sales["total"])
+
+    categories = Category.objects.annotate(
+        product_count=Count("categories"),
+        average_price=Avg("categories__price"),
+        min_price=Min("categories__price"),
+        max_price=Max("categories__price")
+    ).order_by("-product_count")
+    for category in categories:
+        print(category.name, category.product_count,
+            category.average_price,
+            category.min_price,
+            category.max_price
+        )
+
+    statuses = (
+    Order.objects.values("status")
+        .annotate(total=Count("id"))
+        .order_by("-total")
+    )
+    print(list(statuses))
+    print(statuses.query)
+
+    popular = sold[:5]
+    print(popular)
+
+    names = (
+    Order.objects.values("id", "user_name")
+        .annotate(total_sold=Sum("items__quantity"))
+        .order_by("total_sold", "id")[:5]
+    )
+    print(list(names))
+
+    context = {
+    "stats": stats,
+    "sales": sales,
+    "categories": categories,
+    "statuses": statuses,
+    "popular": popular,
+    "product_count": Product.objects.count(),
+    "order_count": Order.objects.count(),
+    "category_count": Category.objects.count(),
+    "more_than_50000": Product.objects.filter(price__gt=50000).count(),
+    "orders": Order.objects.all()
+    }
+    return render(request, "main/statistics.html", context)
 
 class TestTemplateView(TemplateView):
     template_name = "main/test.html"
@@ -24,7 +93,11 @@ class ProductListView(ListView):
         if (self.category != "all"):
             products = products.filter(category__slug=self.category)
         if (self.searchText != ""):
-            products = products.filter(Q(name__icontains=self.searchText) | Q(description__icontains=self.searchText))
+            products = products.filter(
+                Q(name__icontains=self.searchText) | 
+                Q(description__icontains=self.searchText) |
+                Q(category__name__icontains=self.searchText)
+                )
         self.sort_price = self.request.GET.get("sort_price", "")
         self.sort_name = self.request.GET.get("sort_name", "")
         ordering = {
@@ -74,8 +147,6 @@ class ProductListView(ListView):
         context["start_index"] = self.start_index
         context["end_index"] = self.end_index
         context["count"] = self.count
-        print(self.products_paginator.object_list)        
-        print(self.products_paginator.get_page(1).object_list)
 
         params = self.request.GET.copy()
         params.pop("page", None) 
@@ -225,3 +296,6 @@ def remove_comparison(request, product_id):
         request.session["comparison"] = comparison
 
     return redirect('comparison')
+
+
+

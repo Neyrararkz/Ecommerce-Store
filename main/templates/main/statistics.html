@@ -1,0 +1,36 @@
+{% extends "main/base.html" %}
+
+{% block title %}Статистика{% endblock title %}
+
+{% block content %}
+<h1>Статистика магазина</h1>
+<p>Товаров: {{ stats.total }}</p>
+<p>Сумма продаж: {{ sales.total|floatformat:2 }} ₽</p>
+<p>Кол-во категорий: {{ category_count }}</p>
+<p>Кол-во товаров: {{ product_count }}</p>
+<p>Кол-во заказов: {{ order_count }}</p>
+<p>Кол-во товаров дороже 50 000: {{ more_than_50000 }}</p>
+<p>Средняя цена: {{ stats.average }}</p>
+<p>Самая дешева цена: {{ stats.cheapest }}</p>
+<p>Самая дорогая цена: {{ stats.highest }}</p>
+<table>
+    <tr><th>Категория</th><th>Товаров</th></tr>
+    {% for category in categories %}
+        <tr>
+        <td>{{ category.name }}</td>
+        <td>{{ category.product_count }}</td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="2">Категорий пока нет</td></tr>
+    {% endfor %}
+    <tr><th>Заказ</th><th>Статус</th></tr>
+    {% for order in orders %}
+        <tr>
+        <td>{{ order.user_name }}</td>
+        <td>{{ order.status }}</td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="2">Заказов пока нет</td></tr>
+    {% endfor %}
+</table>
+{% endblock content %}
